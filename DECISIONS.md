@@ -2612,3 +2612,34 @@ PLAN 완료 기준의 '사이드카 꺼짐·켜짐 두 구성에서 전체 테�
 ### 4. 결과 (2026-11-10)
 
 - PLAN 사용자 할 일 두 줄을 닫고 '하지 않는 것'에 더함, 19단계 줄의 '남은 것' 문구. 설명서 세 곳 → PDF 다시 만듦, 법적 메모 머리 한 문장. 전체 `pytest`·`ruff` 통과.
+
+## D-138. 의존성 올림 세 번째 묶음(dependabot #15~#23) — ruff·사이드카 onnxruntime은 올리고 FastAPI·transformers·Python 3.15는 보류 (2026-11-28, 22단계 대기 — CI·dependabot 확인)
+
+### 1. 근거
+
+- dependabot이 2026-11-17에 PR 아홉을 열었다(보안 공지 없음 — 모두 기능·수정 판).
+  #15·#16 Python 3.12-slim → 3.15-slim(`detect`·`gateway` 이미지) · #17·#22 onnxruntime 1.31.1 → 1.32.0(둘 다 `detect/requirements.txt`·`detect/requirements-train.txt`) ·
+  #18 ruff 0.17.4 → 0.17.5 · #19·#21 transformers 5.22.1 → 5.23.0(둘 다 `detect/requirements-train.txt`) · #20·#23 fastapi 0.141.1 → 0.162.7(`pyproject.toml`·`detect/requirements.txt`, #23은 사이드카만).
+- CI: #18·#19·#21만 초록. 나머지 test 작업 실패는 모두 N6 고정 목록 단언(`tests/test_d125_ner.py`의 `REQUIREMENTS`)과,
+  #15·#16은 베이스 다이제스트를 묶은 릴리스·데모 테스트(`test_d130_release.py:267`·`test_d131_public_demo.py:227`)다. #17의 3.14 작업에 섞인 `Errno 98`(테스트 서버 포트 겹침) 10건은 3.12 작업에 없어 우연으로 본다.
+  #17의 `detect` 작업(x86에서 사이드카 F1·지연 측정)은 onnxruntime 1.32.0으로 **성공**했다.
+- **실수 하나**: 세션이 D-134를 다시 읽기 전에 초록 PR 셋(#18·#19·#21)을 GitHub에서 squash 머지했다 — #19·#21의 transformers 5.23.0은 D-134 §2-3이 보류한 학습 환경 변경이다.
+
+### 2. 결정
+
+1. **ruff 0.17.5를 받는다**(#18, 이미 머지 `df33330`). 개발 도구뿐이다.
+2. **transformers는 5.22.1로 되돌린다**(D-134 §2-3 그대로 — 학습 환경은 D-128 모델과 같은 자여야 한다). #19·#21 머지(`8a9542e`·`d6ffb97`)를 이 커밋이 `detect/requirements-train.txt`에서 되돌린다.
+3. **onnxruntime 1.32.0은 사이드카(`detect/requirements.txt`)만 올린다** — 추론 런타임이고, CI `detect`가 새 판으로 F1·지연을 다시 쟀다. 학습 환경(`requirements-train.txt`)은 1.31.1에 둔다(2와 같은 이유).
+   N6의 `REQUIREMENTS`를 같이 고친다. #17·#22는 학습 환경까지 바꾸므로 머지하지 않고 닫는다.
+4. **FastAPI는 0.141.1에 둔다**(D-134 §2-2 그대로 — `import fastapi`의 OpenTelemetry 기동 실패 위험, 다시 보는 조건도 그대로). #20·#23은 닫는다.
+5. **Python 3.15 베이스는 보류**(#15·#16 닫음). 런타임 판 올림은 이미지 베이스 다이제스트(D-135)·CI 매트릭스(3.12·3.14)·문서를 함께 바꾸는 일이라 따로 결정한다.
+6. 변경 기록: 사이드카 onnxruntime 1.32.0과 ruff 0.17.5는 다음 버전 절에 적는다(첫 절은 `pyproject.toml` 버전과 같아야 한다 — `test_d130_release.py`).
+
+### 3. 버린 대안
+
+- **#17·#22 그대로 머지**: 학습 환경의 onnxruntime까지 바뀐다(2와 어긋남), N6도 그대로 실패한다.
+- **transformers 머지를 GitHub에서 revert PR로**: 되돌릴 줄이 한 줄이라 이 결정 커밋에 함께 넣는다.
+
+### 4. 결과 (2026-11-28)
+
+- GitHub: #18·#19·#21 머지, #15·#16 닫음(사유 댓글). #17·#20·#22·#23은 이 커밋을 푸시한 뒤 닫는다.

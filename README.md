@@ -120,7 +120,7 @@ curl -s http://127.0.0.1:8000/__stub/received     # 상류가 실제로 받은 �
 | [설정](docs/configuration.md) · [운영](docs/operations.md) · [API 호환 범위](docs/api-compat.md) | 운영자·앱 개발자 |
 | [보안 백서](docs/security-whitepaper.md) | 보안 담당자 — 데이터 흐름·저장하지 않는 것·키 취급·위협 모델 |
 | [법적 위치 메모](docs/legal-position.md) | 법무 — 개인정보 보호법 안에서의 위치(**변호사 검토 전 초안**) |
-| [가격·계약 초안](docs/pricing.md) | 도입 검토 — 지원 계약의 구성(**초안**) |
+| [가격·계약 초안](docs/pricing.md) | 도입 검토 — 항상 무료인 것과 유료 구간(**초안**) |
 | [`DECISIONS.md`](DECISIONS.md) · [`PLAN.md`](PLAN.md) | 왜 이렇게 만들었는지(결정 기록)와 개발 계획 |
 
 ## 현재 상태

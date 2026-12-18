@@ -140,6 +140,7 @@ def test_q3_pricing_draft_keeps_the_decided_principles():
     assert "초안" in doc.split("\n## ")[0]                                                        # 머리에서 초안임을 밝힌다
     for phrase in ("Apache-2.0", "배포 단위", "좌석·토큰", "자체 호스팅", "추정", "scripts/poc_gate.py"):
         assert phrase in doc, phrase
+    assert "## 2. 항상 무료" in doc and "이미 공개한 기능을 유료로 옮기지 않는다" in doc               # D-139 경계
     for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", doc):
         assert target.startswith("https://") or (ROOT / "docs" / target).resolve().exists(), target
     for readme in ("README.md", "README.en.md"):

@@ -240,7 +240,7 @@ web/          browser demo
 Report vulnerabilities privately — see [`SECURITY.md`](SECURITY.md).
 
 For security reviewers there is a [security whitepaper](docs/security-whitepaper.md) (data flow, what is never stored, key handling, threat model, limits — Korean) and for legal teams a [legal position memo](docs/legal-position.md) (where the gateway sits under Korea's PIPA — **draft before lawyer review**, Korean).
-Support-contract terms are drafted in [pricing (Korean, draft)](docs/pricing.md); `scripts/poc_gate.py` checks the v1.0 criteria (suspect-residual and gateway 5xx rates below 0.1%) against two weeks of audit logs.
+What stays free and the paid tiers are drafted in [pricing (Korean, draft)](docs/pricing.md); `scripts/poc_gate.py` checks the v1.0 criteria (suspect-residual and gateway 5xx rates below 0.1%) against two weeks of audit logs.
 For a PoC, run `python3 scripts/poc_report.py samples.jsonl` on customer sample JSONL to get per-kind detection counts, false-positive candidates (value shapes only), restore rate and processing time — no raw text enters the report (D-129).
 
 ## 7. License

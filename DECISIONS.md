@@ -2670,3 +2670,32 @@ PLAN 완료 기준의 '사이드카 꺼짐·켜짐 두 구성에서 전체 테�
 
 - 고객 인터뷰 5곳(기한 2027-01-31) 중 증적 팩·통합 관리에 돈을 내겠다는 곳이 0곳이면 경계를 다시 그린다.
 - 고객 1곳 실제 지원 인일이 가정(Team 4, Business 10)의 2배를 넘으면 가격이나 범위를 다시 정한다.
+
+## D-140. 의존성 올림 네 번째 묶음(dependabot #24~#34) — 액션 둘·pyyaml·사이드카 numpy는 올리고 FastAPI·transformers·huggingface-hub는 보류, 보안 알림 켬 (2026-12-26, 22단계 대기 — CI·dependabot 확인)
+
+### 1. 근거
+
+- 열린 PR 열하나: #24 anchore/sbom-action 0.24.3 → 0.24.4(Syft 1.57.2) · #25 sigstore/cosign-installer 4.1.3 → 4.1.4(기본 Cosign v3.1.5) · #27 pyyaml 6.0.3 → 6.0.4(개발 의존성) ·
+  #30·#31 numpy 2.5.4 → 2.5.5(같은 diff — `detect/requirements.txt`·`detect/requirements-train.txt`) · #26·#33 fastapi 0.165.0 · #29·#32 transformers 5.24.1 · #28·#34 huggingface-hub 2.5.0(`requirements-train.txt`만).
+- 액션 둘의 SHA는 GitHub API로 태그가 가리키는 커밋과 대조했다(둘 다 같음).
+- CI: #24·#25·#27은 초록. #30은 `test`가 실패, `detect` 작업(x86에서 사이드카 F1·지연 측정)은 numpy 2.5.5로 성공. `test`는 N6 고정 목록(`tests/test_d125_ner.py`의 `REQUIREMENTS`)이 2.5.4를 기대한다.
+- 보안 공지: fastapi 0.141.1에는 없다. transformers 5.22.1에는 GHSA-p9cj-vqc4-6qf6(high, `serve` 명령의 모델 고정 우회, 수정 판 5.25.0)이 있다 — 저장소에서 `transformers serve`를 쓰는 곳을 찾지 못했고, PR의 5.24.1도 수정 판이 아니다.
+- 저장소의 Dependabot alerts가 꺼져 있었다 — FastAPI를 다시 볼 조건(D-134 §2-2 '보안 공지가 나오면')을 알려 줄 장치가 없었다.
+
+### 2. 결정
+
+1. **올린다**: sbom-action v0.24.4(`dfcb83b9…`), cosign-installer v4.1.4(`881c63bd…`), pyyaml 6.0.4.
+2. **numpy 2.5.5는 사이드카(`detect/requirements.txt`)만 올린다** — D-138 §2-3과 같다. 학습 환경은 2.5.4에 둔다. N6의 `REQUIREMENTS`를 같이 고친다. #30은 학습 환경까지 바꾸므로 머지하지 않고 닫는다.
+3. **FastAPI 0.141.1·transformers 5.22.1은 그대로**(D-134 §2-2·§2-3). **huggingface-hub 2.4.0도 그대로** — 학습 환경만 바꾸는 PR이라 같은 이유다. #26·#28·#29·#31·#32·#33·#34는 닫고 브랜치를 지웠다.
+4. **저장소 설정**: Dependabot alerts와 머지 뒤 브랜치 자동 삭제를 켰다(사용자 결정). 자동 보안 PR(security updates)은 꺼 둔다.
+5. 변경 기록: 사이드카 numpy 2.5.5와 액션 둘은 D-138 §2-6의 것과 함께 다음 버전 절에 적는다.
+
+### 3. 한계
+
+- `release.yml`의 액션 둘은 태그를 푸시할 때만 돈다 — PR의 CI 초록은 새 액션의 실제 동작을 확인한 것이 아니다. 다음 릴리스가 첫 확인이다.
+
+### 4. 결과 (2026-12-26)
+
+- 로컬(Python 3.14.7): `.venv`를 pyyaml 6.0.4로, `.venv-detect`를 `detect/requirements.txt`(numpy 2.5.5·onnxruntime 1.32.0)로 맞춤(`pip check` 통과). 전체 `pytest` 931(+1 건너뜀)·사이드카 테스트 23(+1 건너뜀)·`ruff` 통과.
+- `mypy`는 로컬에서 `eval/pii/score.py` 3건으로 실패한다 — 이 변경 전 `adfd3db` 사본에서도 같은 3건이고, 그 커밋의 CI는 통과했다(D-134 §6 U1에 적은 것과 같은 3건). 이 결정에서 고치지 않았다.
+- GitHub: #26·#28·#29·#31·#32·#33·#34 닫음(사유 댓글). #30은 이 커밋을 푸시한 뒤 닫는다. #24·#25·#27은 푸시되면 dependabot이 스스로 닫는다.
